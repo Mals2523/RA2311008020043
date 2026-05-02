@@ -1,10 +1,5 @@
 import { useState } from "react";
-
-interface ApiResponse {
-  accessToken: string;
-  tokentype: string;
-  expiresIn: number;
-}
+import type { ApiResponse } from "./logging middleware/log";
 
 function App() {
   
