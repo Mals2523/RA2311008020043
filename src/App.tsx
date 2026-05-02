@@ -1,122 +1,96 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+interface ApiResponse {
+  accessToken: string;
+  tokentype: string;
+  expiresIn: number;
 }
 
-export default App
+function App() {
+  
+  const[name, setName] = useState("");
+  const[email, setEmail] = useState("");
+  const[rollNo, setRollNo] = useState("");
+  const[clientID, setClientID] = useState("");
+  const[accessCode, setAccessCode] = useState("");
+  const[clientSecret, setClientSecret] = useState("");
+  
+  const handleSubmit = async () => {
+    try {
+      const form = { name, email, rollNo, clientID, accessCode, clientSecret };
+      const res = await fetch(
+        "http://20.207.122.201/evaluation-service/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(form)
+        }
+      );
+
+      const data: ApiResponse = await res.json();
+
+      console.log(data);
+
+      
+      localStorage.setItem("token", data.accessToken);
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="App">
+      
+      <h2>Name: {name}</h2>
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}/>
+
+      <h2>Email: {email}</h2>
+      <input
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        
+      />
+
+      <h2>Roll No: {rollNo}</h2>
+      <input
+        type="text"
+        value={rollNo}
+        onChange={(e) => setRollNo(e.target.value)}
+        
+      />
+
+      <h2>Access Code: {accessCode}</h2>
+      <input
+        type="text"
+        value={accessCode}
+        onChange={(e) => setAccessCode(e.target.value)}
+        
+      />
+      <h2>Client ID: {clientID}</h2>
+      <input
+        type="text"
+        value={clientID}
+        onChange={(e) => setClientID(e.target.value)}
+        
+      />
+
+      <h2>Client Secret: {clientSecret}</h2>
+      <input
+        type="text"
+        value={clientSecret}
+        onChange={(e) => setClientSecret(e.target.value)}
+    
+      />
+
+      <button onClick={handleSubmit}>Submit</button>
+    </div>
+  );
+}
+export default App;
