@@ -17,7 +17,14 @@ function App() {
   
   const handleSubmit = async () => {
     try {
-      const form = { name, email, rollNo, clientID, accessCode, clientSecret };
+      const form = { 
+        name, 
+        email, 
+        rollNo, 
+        clientID, 
+        accessCode, 
+        clientSecret 
+      };
       const res = await fetch(
         "http://20.207.122.201/evaluation-service/register",
         {
@@ -94,3 +101,9 @@ function App() {
   );
 }
 export default App;
+
+
+
+
+
+  
