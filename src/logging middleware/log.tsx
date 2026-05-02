@@ -1,4 +1,3 @@
-
 type LogLevel = "debug" | "info" | "warn" | "error" | "fatal";
 type Stack = "frontend" | "backend";
 
@@ -10,6 +9,8 @@ export const Log = async (
 ) => {
   try {
     const token = localStorage.getItem("token");
+
+    if (!token) return;
 
     await fetch("http://20.207.122.201/evaluation-service/logs", {
       method: "POST",
@@ -29,9 +30,3 @@ export const Log = async (
     console.error("Logging failed", err);
   }
 };
-
-export interface ApiResponse {
-  accessToken: string;
-  tokentype: string;
-  expiresIn: number;
-}

@@ -1,25 +1,22 @@
 import { useState } from "react";
-import type { ApiResponse } from "./logging middleware/log";
+import { getAuthToken } from "./notification_app_fe/auth";
+import { Log } from "./logging middleware/log";
 
 function App() {
-  
-  const[name, setName] = useState("");
-  const[email, setEmail] = useState("");
-  const[rollNo, setRollNo] = useState("");
-  const[clientID, setClientID] = useState("");
-  const[accessCode, setAccessCode] = useState("");
-  const[clientSecret, setClientSecret] = useState("");
-  
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [rollNo, setRollNo] = useState("");
+  const [accessCode, setAccessCode] = useState("");
+  const [mobileNo, setMobileNo] = useState("");
+  const [githubUsername, setGithubUsername] = useState("");
+
   const handleSubmit = async () => {
     try {
-      const form = { 
-        name, 
-        email, 
-        rollNo, 
-        clientID, 
-        accessCode, 
-        clientSecret 
-      };
+      if (!name || !email || !rollNo || !accessCode || !mobileNo || !githubUsername) {
+        alert("Please fill all fields");
+        return;
+      }
+
       const res = await fetch(
         "http://20.207.122.201/evaluation-service/register",
         {
@@ -27,78 +24,67 @@ function App() {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(form)
+          body: JSON.stringify({
+            email,
+            name,
+            rollNo,
+            accessCode,
+            mobileNo,
+            githubUsername
+          })
         }
       );
 
-      const data: ApiResponse = await res.json();
+      if (!res.ok) {
+        throw new Error("Register failed");
+      }
 
-      console.log(data);
+      const data = await res.json();
 
-      
-      localStorage.setItem("token", data.accessToken);
+      console.log("Register:", data);
+
+      localStorage.setItem("clientID", data.clientID);
+      localStorage.setItem("clientSecret", data.clientSecret);
+
+      await getAuthToken(email, name, rollNo, accessCode);
+
+      await Log("frontend", "info", "api", "Register success");
 
     } catch (err) {
       console.error(err);
+
+      const token = localStorage.getItem("token");
+      if (token) {
+        await Log("frontend", "error", "api", "Register failed");
+      }
     }
   };
 
   return (
-    <div className="App">
-      
-      <h2>Name: {name}</h2>
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}/>
+    <div style={{ padding: 20 }}>
+      <h2>Register</h2>
 
-      <h2>Email: {email}</h2>
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        
-      />
+      <input placeholder="Name" onChange={(e) => setName(e.target.value)} />
+      <br /><br />
 
-      <h2>Roll No: {rollNo}</h2>
-      <input
-        type="text"
-        value={rollNo}
-        onChange={(e) => setRollNo(e.target.value)}
-        
-      />
+      <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
+      <br /><br />
 
-      <h2>Access Code: {accessCode}</h2>
-      <input
-        type="text"
-        value={accessCode}
-        onChange={(e) => setAccessCode(e.target.value)}
-        
-      />
-      <h2>Client ID: {clientID}</h2>
-      <input
-        type="text"
-        value={clientID}
-        onChange={(e) => setClientID(e.target.value)}
-        
-      />
+      <input placeholder="Roll No" onChange={(e) => setRollNo(e.target.value)} />
+      <br /><br />
 
-      <h2>Client Secret: {clientSecret}</h2>
-      <input
-        type="text"
-        value={clientSecret}
-        onChange={(e) => setClientSecret(e.target.value)}
-    
-      />
+      <input placeholder="Access Code" onChange={(e) => setAccessCode(e.target.value)} />
+      <br /><br />
+
+      <input placeholder="Mobile No" onChange={(e) => setMobileNo(e.target.value)} />
+      <br /><br />
+
+      <input placeholder="GitHub Username" onChange={(e) => setGithubUsername(e.target.value)} />
+      <br /><br />
 
       <button onClick={handleSubmit}>Submit</button>
     </div>
   );
 }
+
 export default App;
-
-
-
-
-
-  
